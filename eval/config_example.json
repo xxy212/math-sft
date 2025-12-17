@@ -1,0 +1,33 @@
+{
+  "model_config": {
+    "model_path": "/path/to/your/model",
+    "max_length": 2048,
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "use_multi_gpu": true,
+    "use_ddp": false
+  },
+  "dataset_config": {
+    "datasets": ["gsm8k", "math", "ineqmath"],
+    "gsm8k_path": "/home/yinxuexiong/math/math_datasets/gsm8k",
+    "math_path": "/home/yinxuexiong/math/math_datasets/MATH",
+    "ineqmath_path": "/home/yinxuexiong/math/math_datasets/IneqMath",
+    "max_samples": null
+  },
+  "inference_config": {
+    "batch_size": 8,
+    "save_intermediate": true
+  },
+  "output_config": {
+    "output_dir": "/home/yinxuexiong/math/eval/results",
+    "generate_report": true,
+    "report_format": "both"
+  },
+  "prompt_templates": {
+    "default": "请解决以下数学问题,并给出详细的解答过程。最后请用\\boxed{}标注最终答案。\n\n问题: {problem}\n\n解答:",
+    "cot": "让我们一步步思考这个问题:\n\n问题: {problem}\n\n解答步骤:",
+    "simple": "问题: {problem}\n答案:"
+  }
+}
+
+

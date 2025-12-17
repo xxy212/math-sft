@@ -1,0 +1,102 @@
+╔══════════════════════════════════════════════════════════════╗
+║              路径配置说明                                    ║
+╚══════════════════════════════════════════════════════════════╝
+
+📂 项目路径配置
+─────────────────────────────────────────────────────────────
+
+工作目录:
+  /home/yinxuexiong/math/sft/
+  
+数据集路径:
+  /home/yinxuexiong/math/math_datasets/Nemotron-CC-Math-v1/
+  
+基础模型:
+  /home/yinxuexiong/math/model/model/modelscope/hub/models/Qwen/Qwen3-8B/
+  
+训练数据 (如果使用预处理方案):
+  /home/yinxuexiong/math/sft/data/train_data.jsonl
+  
+═══════════════════════════════════════════════════════════════
+
+🎯 训练输出路径 (已配置)
+─────────────────────────────────────────────────────────────
+
+模型保存路径 (16TB磁盘):
+  /data_16tb_01/yinxuexiong/model/qwen3-8b-math-sft/
+  
+  包含内容:
+  ├── checkpoint-500/          # 第500步的checkpoint
+  ├── checkpoint-1000/         # 第1000步的checkpoint
+  ├── checkpoint-1500/         # 第1500步的checkpoint
+  ├── pytorch_model.bin        # 最终模型权重
+  ├── config.json              # 模型配置
+  ├── tokenizer_config.json    # Tokenizer配置
+  ├── tokenizer.json           # Tokenizer文件
+  ├── trainer_state.json       # 训练状态
+  └── training_args.bin        # 训练参数
+
+TensorBoard日志:
+  /home/yinxuexiong/math/sft/logs/
+
+═══════════════════════════════════════════════════════════════
+
+💾 磁盘空间分布
+─────────────────────────────────────────────────────────────
+
+小磁盘 (/home):
+  - 项目文件: ~100 MB
+  - TensorBoard日志: ~1-2 GB
+  - 训练数据 (可选): 0-30 GB
+
+大磁盘 (16TB /data_16tb_01):
+  - 模型checkpoints: ~15-20 GB
+  - 最终模型: ~5 GB
+  
+═══════════════════════════════════════════════════════════════
+
+📝 常用命令
+─────────────────────────────────────────────────────────────
+
+查看训练输出:
+  ls -lh /data_16tb_01/yinxuexiong/model/qwen3-8b-math-sft/
+
+查看checkpoints:
+  ls -lht /data_16tb_01/yinxuexiong/model/qwen3-8b-math-sft/ | grep checkpoint
+
+查看模型大小:
+  du -sh /data_16tb_01/yinxuexiong/model/qwen3-8b-math-sft/
+
+查看训练日志:
+  tail -f /data_16tb_01/yinxuexiong/model/qwen3-8b-math-sft/trainer_log.txt
+
+测试训练好的模型:
+  python3 test_model.py --model_path /data_16tb_01/yinxuexiong/model/qwen3-8b-math-sft
+
+═══════════════════════════════════════════════════════════════
+
+🔧 如何修改路径
+─────────────────────────────────────────────────────────────
+
+如需修改模型保存路径，编辑以下配置文件:
+
+方案1 (预处理):
+  nano training_config.json
+  修改: "output_dir": "你的路径"
+
+方案2 (直接Parquet):
+  nano training_config_direct.json
+  修改: "output_dir": "你的路径"
+
+═══════════════════════════════════════════════════════════════
+
+✅ 当前配置已生效
+
+训练时模型会自动保存到:
+  /data_16tb_01/yinxuexiong/model/qwen3-8b-math-sft/
+
+无需任何额外操作！
+
+═══════════════════════════════════════════════════════════════
+
+

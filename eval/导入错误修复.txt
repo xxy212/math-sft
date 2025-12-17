@@ -1,0 +1,70 @@
+╔══════════════════════════════════════════════════════════════════╗
+║             导入错误修复 - dist未定义问题                        ║
+╚══════════════════════════════════════════════════════════════════╝
+
+🐛 错误信息:
+
+  NameError: name 'dist' is not defined. Did you mean: 'dict'?
+  
+  位置: run_eval.py 第144行
+
+══════════════════════════════════════════════════════════════════
+
+🔍 问题原因:
+
+  代码中使用了 torch.distributed (作为 dist)，
+  但没有导入这个模块。
+
+══════════════════════════════════════════════════════════════════
+
+✅ 修复方案:
+
+  1. 添加导入语句:
+     import torch.distributed as dist
+  
+  2. 修复逻辑判断:
+     修改前:
+       if not (args.use_ddp and dist.is_initialized()) or dist.get_rank() == 0:
+     
+     修改后:
+       if not args.use_ddp or not dist.is_initialized() or dist.get_rank() == 0:
+     
+     说明: 使用短路求值，确保在访问 dist.get_rank() 前先检查
+           dist.is_initialized()
+
+══════════════════════════════════════════════════════════════════
+
+📝 修改位置:
+
+  1. 第10行: 添加导入
+     import torch.distributed as dist
+  
+  2. 第145行: 修复判断逻辑
+  3. 第187行: 修复判断逻辑
+  4. 第309行: 修复判断逻辑
+
+══════════════════════════════════════════════════════════════════
+
+💡 逻辑说明:
+
+  修改后的逻辑:
+    if not args.use_ddp or not dist.is_initialized() or dist.get_rank() == 0:
+  
+  含义:
+    - 如果不是DDP模式 → 执行
+    - 或者dist未初始化 → 执行
+    - 或者是rank 0 → 执行
+  
+  短路求值保证:
+    - 如果 not args.use_ddp 是True，不会执行后面的检查
+    - 如果 not dist.is_initialized() 是True，不会执行 dist.get_rank()
+    - 只有在DDP且已初始化时，才会调用 dist.get_rank()
+
+══════════════════════════════════════════════════════════════════
+
+✅ 修复状态: 完成
+
+  现在可以正常运行:
+  bash /home/yinxuexiong/math/eval/run_eval_ddp.sh 1,2,3
+
+══════════════════════════════════════════════════════════════════

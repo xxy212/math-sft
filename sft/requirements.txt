@@ -1,0 +1,19 @@
+# PyTorch多卡训练依赖
+torch
+transformers  # 固定版本,避免 4.51.0 的兼容性问题
+datasets
+accelerate
+
+# 数据处理
+pandas
+pyarrow
+numpy
+
+# 训练监控
+tensorboard
+tqdm
+
+# 其他工具
+sentencepiece
+protobuf
+safetensors

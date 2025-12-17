@@ -1,0 +1,69 @@
+╔══════════════════════════════════════════════════════════════╗
+║         Qwen3-8B 数学微调 - Torchrun版本                    ║
+║         快速开始指南                                         ║
+╚══════════════════════════════════════════════════════════════╝
+
+📁 项目位置
+─────────────────────────────────────────────────────────────
+/home/yinxuexiong/math/sft/
+
+📝 核心文件
+─────────────────────────────────────────────────────────────
+train_torchrun.py      - 训练脚本（使用PyTorch DDP）
+config.json            - 训练配置
+run_train.sh           - 启动脚本
+requirements.txt       - Python依赖
+
+🚀 快速开始（3步）
+─────────────────────────────────────────────────────────────
+
+步骤1: 安装依赖
+  pip install -r requirements.txt
+
+步骤2: 配置GPU（编辑 run_train.sh）
+  export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,7
+
+步骤3: 启动训练
+  bash run_train.sh
+
+⚙️ 重要配置（config.json）
+─────────────────────────────────────────────────────────────
+sample_ratio: 0.3                     # 数据采样比例（30%）
+num_train_epochs: 3                    # 训练轮数
+per_device_train_batch_size: 2        # 每GPU的batch size
+gradient_accumulation_steps: 8         # 梯度累积
+learning_rate: 2e-5                   # 学习率
+
+📊 监控训练
+─────────────────────────────────────────────────────────────
+TensorBoard: tensorboard --logdir=logs --port=6006
+GPU监控:     watch -n 1 nvidia-smi
+训练日志:    直接在终端显示
+
+💾 输出位置
+─────────────────────────────────────────────────────────────
+模型保存: /data_16tb_01/yinxuexiong/model/qwen3-8b-math-sft/
+
+🔧 常见调整
+─────────────────────────────────────────────────────────────
+显存不足? 
+  减小 per_device_train_batch_size 到 1
+  增加 gradient_accumulation_steps 到 16
+
+使用更多数据?
+  修改 sample_ratio 到 0.5 或 1.0
+
+修改GPU?
+  编辑 run_train.sh 中的 CUDA_VISIBLE_DEVICES
+
+✨ 特性
+─────────────────────────────────────────────────────────────
+✓ 使用 torchrun 启动（PyTorch原生DDP）
+✓ 直接读取 Parquet 文件（无需预处理）
+✓ 支持多卡并行训练
+✓ TensorBoard 可视化
+✓ FP16 混合精度
+✓ 梯度检查点（节省显存）
+
+详细文档: cat README.md
+═══════════════════════════════════════════════════════════════

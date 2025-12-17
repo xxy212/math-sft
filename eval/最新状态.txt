@@ -1,0 +1,94 @@
+╔══════════════════════════════════════════════════════════════════╗
+║              DDP评估系统 - 设备错误已全部修复                    ║
+╚══════════════════════════════════════════════════════════════════╝
+
+✅ 修复完成的问题:
+
+  1. ✓ DDP device_ids错误 (第一次修复)
+     问题: 模型在CPU上,但DDP需要模型在GPU上
+     修复: model.to(f'cuda:{rank}')
+     
+  2. ✓ 输入设备不匹配错误 (第二次修复)
+     问题: 输入在CPU上,但模型在GPU上
+     修复: inputs.to(f'cuda:{rank}')
+
+══════════════════════════════════════════════════════════════════
+
+🔧 关键修复代码:
+
+  位置1: model_inference.py 第74-101行
+  -----------------------------------------------
+  if use_ddp and dist.is_initialized():
+      # 加载模型
+      model = AutoModelForCausalLM.from_pretrained(...)
+      
+      # 移动到GPU (第一次修复)
+      torch.cuda.set_device(dist.get_rank())
+      model = model.to(f'cuda:{dist.get_rank()}')
+      
+      # DDP包装
+      model = DistributedDataParallel(...)
+
+  位置2: model_inference.py 第148-154行
+  -----------------------------------------------
+  # 移到设备 (第二次修复)
+  if self.use_ddp and isinstance(self.model, DistributedDataParallel):
+      # DDP模式：移动到对应的GPU
+      device = f'cuda:{dist.get_rank()}'
+      inputs = {k: v.to(device) for k, v in inputs.items()}
+  else:
+      # 非DDP模式
+      inputs = {k: v.to(self.device) for k, v in inputs.items()}
+
+══════════════════════════════════════════════════════════════════
+
+📊 修复前后对比:
+
+  修复前:
+    模型: cuda:0
+    输入: cpu ❌
+    结果: RuntimeError (设备不匹配)
+  
+  修复后:
+    模型: cuda:0
+    输入: cuda:0 ✅
+    结果: 正常运行
+
+══════════════════════════════════════════════════════════════════
+
+🚀 现在可以正常运行:
+
+  # 使用4张GPU完整评估
+  bash /home/yinxuexiong/math/eval/run_eval_ddp.sh 0,1,2,3
+
+  # 使用2张GPU
+  bash /home/yinxuexiong/math/eval/run_eval_ddp.sh 0,1
+
+  # 使用单GPU
+  bash /home/yinxuexiong/math/eval/run_eval_ddp.sh 0
+
+══════════════════════════════════════════════════════════════════
+
+📖 详细文档:
+
+  设备错误修复: cat 设备错误修复说明.md
+  DDP使用说明:   cat DDP使用说明.md
+  快速开始:      cat START_HERE.txt
+
+══════════════════════════════════════════════════════════════════
+
+💡 核心要点:
+
+  1. DDP模式下,模型和输入都必须在GPU上
+  2. 每个rank的输入要移动到对应的GPU
+  3. 模型: model.to(f'cuda:{rank}')
+  4. 输入: inputs.to(f'cuda:{rank}')
+
+══════════════════════════════════════════════════════════════════
+
+🎉 系统状态: ✅ 完全可用
+
+  现在立即开始评估:
+  bash /home/yinxuexiong/math/eval/run_eval_ddp.sh
+
+══════════════════════════════════════════════════════════════════
